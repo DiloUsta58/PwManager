@@ -1,0 +1,27 @@
+{
+  "name": "PwManager",
+  "short_name": "Tresor",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#08111f",
+  "theme_color": "#08111f",
+  "lang": "de-DE",
+  "description": "Lokaler PwManager zum Verschluesseln, Verwalten und Exportieren von Zugangsdaten.",
+  "icons": [
+    {
+      "src": "icon/Safe.128.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    },
+    {
+      "src": "icon/Safe.256.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    },
+    {
+      "src": "icon/Safe.512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
