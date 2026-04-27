@@ -13,9 +13,152 @@
   <link rel="apple-touch-icon" sizes="180x180" href="icon/Safe.256.png">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="css/style.css">
+  <style>
+    body.auth-required .container,
+    body.auth-required .app-bottom-bar {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 5000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at top, rgba(12, 115, 179, 0.18), transparent 38%),
+        rgba(3, 9, 22, 0.96);
+      backdrop-filter: blur(10px);
+    }
+
+    body.auth-required .login-overlay {
+      display: flex;
+    }
+
+    .login-shell {
+      width: min(520px, calc(100vw - 28px));
+      padding: 28px;
+      border: 1px solid rgba(84, 110, 160, 0.24);
+      border-radius: 24px;
+      background: rgba(12, 22, 41, 0.96);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .login-brand img {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      box-shadow: 0 10px 24px rgba(12, 115, 179, 0.2);
+    }
+
+    .login-brand h2 {
+      margin: 0 0 4px;
+      color: #eef4ff;
+      font-size: 32px;
+      font-weight: 800;
+    }
+
+    .login-brand p {
+      margin: 0;
+      color: #8fa4c7;
+      font-size: 15px;
+    }
+
+    .login-form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .login-form label {
+      display: grid;
+      gap: 8px;
+      color: #d7e3f6;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .login-form input {
+      width: 100%;
+      min-height: 56px;
+      padding: 0 18px;
+      border: 1px solid rgba(74, 96, 138, 0.35);
+      border-radius: 18px;
+      background: #091427;
+      color: #eef4ff;
+      font-size: 18px;
+      box-sizing: border-box;
+    }
+
+    .login-form input:focus {
+      outline: none;
+      border-color: rgba(12, 115, 179, 0.8);
+      box-shadow: 0 0 0 4px rgba(12, 115, 179, 0.16);
+    }
+
+    .login-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 4px;
+    }
+
+    .login-btn {
+      min-width: 148px;
+      min-height: 52px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #0c73b3 0%, #72c4f0 100%);
+      color: #041220;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .login-msg {
+      min-height: 22px;
+      color: #ffb9b9;
+      font-size: 14px;
+    }
+  </style>
 </head>
-<body>
+<body class="auth-required">
   <div class="page-shell"></div>
+  <div id="loginOverlay" class="login-overlay">
+    <main class="login-shell">
+      <div class="login-brand">
+        <img src="icon/Safe.128.png" alt="PwManager">
+        <div>
+          <h2>PwManager</h2>
+          <p>Lokaler Tresor mit Start-Anmeldung</p>
+        </div>
+      </div>
+
+      <form id="loginForm" class="login-form" autocomplete="off">
+        <label for="loginUser">
+          Benutzername
+          <input id="loginUser" name="username" type="text" required />
+        </label>
+        <label for="loginPassword">
+          Passwort
+          <input id="loginPassword" name="password" type="password" required />
+        </label>
+        <div class="login-actions">
+          <button id="loginBtn" class="login-btn" type="submit">Login</button>
+          <span id="loginMsg" class="login-msg" aria-live="polite"></span>
+        </div>
+      </form>
+    </main>
+  </div>
 
   <main class="container">
     <header class="appbar">
@@ -122,7 +265,7 @@
     </div>
     <div class="app-bottom-right">
       <span class="footer-brand-meta">
-        © DiloUsta58 2026 • <span id="footerAppName">PwManager</span> • <span id="footerVersion">v1.2.12</span>
+        © DiloUsta58 2026 • <span id="footerAppName">PwManager</span> • <span id="footerVersion">v1.2.13</span>
       </span>
     </div>
   </footer>
@@ -201,6 +344,8 @@
     <button id="rowActionDelete" class="danger-btn" type="button">Löschen</button>
   </div>
 
+  <script src="js/auth_config.js"></script>
+  <script src="js/auth.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
