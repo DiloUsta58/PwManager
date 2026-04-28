@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#08111f">
+  <meta name="theme-color" content="#252525">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="PwManager">
@@ -28,10 +28,8 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background:
-        radial-gradient(circle at top, rgba(12, 115, 179, 0.18), transparent 38%),
-        rgba(3, 9, 22, 0.96);
-      backdrop-filter: blur(10px);
+      background: linear-gradient(180deg, #252525, #2f2d2d);
+      backdrop-filter: none;
     }
 
     body.auth-required .login-overlay {
@@ -40,94 +38,95 @@
 
     .login-shell {
       width: min(520px, calc(100vw - 28px));
-      padding: 28px;
-      border: 1px solid rgba(84, 110, 160, 0.24);
-      border-radius: 24px;
-      background: rgba(12, 22, 41, 0.96);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      padding: 18px;
+      border: 1px solid #3a3a3a;
+      border-radius: 14px;
+      background: #2b2b2b;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
     .login-brand {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 20px;
+      display: block;
+      margin-bottom: 14px;
+      text-align: center;
     }
 
     .login-brand img {
-      width: 64px;
-      height: 64px;
-      border-radius: 18px;
-      box-shadow: 0 10px 24px rgba(12, 115, 179, 0.2);
+      display: none;
     }
 
     .login-brand h2 {
-      margin: 0 0 4px;
-      color: #eef4ff;
-      font-size: 32px;
-      font-weight: 800;
+      margin: 0;
+      color: #f5f5f5;
+      font-size: 22px;
+      font-style: italic;
+      font-weight: 700;
     }
 
     .login-brand p {
-      margin: 0;
-      color: #8fa4c7;
-      font-size: 15px;
+      display: none;
     }
 
     .login-form {
       display: grid;
-      gap: 14px;
+      gap: 10px;
     }
 
     .login-form label {
       display: grid;
-      gap: 8px;
-      color: #d7e3f6;
-      font-size: 15px;
-      font-weight: 600;
+      gap: 4px;
+      color: #d6dbe6;
+      font-size: 14px;
+      font-weight: 400;
     }
 
     .login-form input {
       width: 100%;
-      min-height: 56px;
-      padding: 0 18px;
-      border: 1px solid rgba(74, 96, 138, 0.35);
-      border-radius: 18px;
-      background: #091427;
-      color: #eef4ff;
-      font-size: 18px;
+      min-height: 38px;
+      padding: 8px 10px;
+      border: 1px solid #3a3a3a;
+      border-radius: 8px;
+      background: #313131;
+      color: #f5f5f5;
+      font-size: 14px;
+      font-family: inherit;
       box-sizing: border-box;
     }
 
     .login-form input:focus {
       outline: none;
-      border-color: rgba(12, 115, 179, 0.8);
-      box-shadow: 0 0 0 4px rgba(12, 115, 179, 0.16);
+      border-color: #8aa9ff;
+      box-shadow: 0 0 0 2px rgba(138, 169, 255, 0.22);
     }
 
     .login-actions {
       display: flex;
       align-items: center;
-      gap: 14px;
-      margin-top: 4px;
+      gap: 10px;
+      margin-top: 6px;
     }
 
     .login-btn {
-      min-width: 148px;
-      min-height: 52px;
-      border: none;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #0c73b3 0%, #72c4f0 100%);
-      color: #041220;
-      font-size: 18px;
+      min-width: 0;
+      min-height: 0;
+      border: 1px solid #3a3a3a;
+      border-radius: 8px;
+      padding: 7px 14px;
+      background: #313131;
+      color: #f5f5f5;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
     }
 
+    .login-btn:hover {
+      background: #3a3a3a;
+    }
+
     .login-msg {
-      min-height: 22px;
+      min-height: 20px;
       color: #ffb9b9;
-      font-size: 14px;
+      font-size: 13px;
     }
   </style>
 </head>
@@ -138,18 +137,18 @@
       <div class="login-brand">
         <img src="icon/Safe.128.png" alt="PwManager">
         <div>
-          <h2>PwManager</h2>
-          <p>Lokaler Tresor mit Start-Anmeldung</p>
+          <h2 id="loginTitle">Anmeldung</h2>
+          <p id="loginSubtitle">Lokaler Tresor mit Start-Anmeldung</p>
         </div>
       </div>
 
       <form id="loginForm" class="login-form" autocomplete="off">
         <label for="loginUser">
-          Benutzername
+          <span id="loginUserLabel">Benutzername</span>
           <input id="loginUser" name="username" type="text" required />
         </label>
         <label for="loginPassword">
-          Passwort
+          <span id="loginPasswordLabel">Passwort</span>
           <input id="loginPassword" name="password" type="password" required />
         </label>
         <div class="login-actions">
@@ -161,39 +160,62 @@
   </div>
 
   <main class="container">
-    <header class="appbar">
-      <div class="brand">
-        <div class="brand-mark">
-          <img src="icon/Safe.128.png" alt="PwManager Logo">
-        </div>
-        <div>
-          <p class="eyebrow" id="eyebrowText">Lokaler Tresor</p>
-          <h1 id="heroTitle">PwManager</h1>
-          <p class="hero-text" id="heroText">
-            Zugangsdaten lokal verschlüsseln, sauber verwalten und als kompakte WebApp nutzen.
-          </p>
-        </div>
-      </div>
-      <div class="appbar-actions">
-        <label class="header-key-button" for="keyFile" id="openKeyModalHeaderBtn" aria-label="Key laden" title="Key laden">
+    <header class="appbar compact-appbar">
+      <button id="menuBtn" class="menu-btn" type="button" aria-label="Menü öffnen" aria-expanded="false">☰</button>
+      <h1 id="heroTitle" class="app-title-inline">PwManager</h1>
+      <div id="appMenu" class="app-menu hidden">
+        <button id="menuLoadKey" class="menu-item-btn" type="button">
           <img src="icon/Key.256.png" alt="Key laden">
-        </label>
-        <input class="visually-hidden" type="file" id="keyFile" accept=".key">
-        <input class="visually-hidden" type="file" id="rekeyFile" accept=".key">
-        <button id="openEntryModalHeroBtn" class="secondary-btn app-locked-content" type="button">
+          <span id="menuLoadKeyText">Schlüssel laden</span>
+        </button>
+        <button id="menuNewEntry" class="menu-item-btn app-menu-ready hidden" type="button">
+          <img src="icon/new.128.png" alt="">
           <span id="newEntryBtnText">Neuer Eintrag</span>
         </button>
-        <div class="language-switch app-locked-content">
-          <img id="languageFlag" src="flags/flagde.png" alt="DE">
-          <select id="languageSelect" class="language-select">
-            <option value="de">DE</option>
-            <option value="tr">TR</option>
-          </select>
+        <div id="menuLanguageGroup" class="menu-language-group">
+          <button id="menuLanguageToggle" class="menu-item-btn menu-language-toggle" type="button">
+            <img src="icon/language.256.png" alt="">
+            <span id="menuLanguageText">Sprache</span>
+            <span class="menu-arrow">›</span>
+          </button>
+          <div class="menu-language-submenu">
+            <button id="menuLanguageTr" class="menu-lang-btn" type="button">
+              <img src="flags/flagtr.png" alt="Türkçe">
+              <span>Türkçe</span>
+            </button>
+          <button id="menuLanguageDe" class="menu-lang-btn" type="button">
+            <img src="flags/flagde.png" alt="Deutsch">
+            <span>Deutsch</span>
+          </button>
+          </div>
         </div>
+        <hr id="menuAfterLanguageDivider" class="menu-divider app-menu-key hidden">
+        <button id="menuImportTable" class="menu-item-btn app-menu-key hidden" type="button">
+          <img src="icon/table.128.png" alt="">
+          <span>Tabelle wählen</span>
+        </button>
+        <button id="menuSaveExport" class="menu-item-btn app-menu-ready hidden" type="button">
+          <img src="icon/Save.128.png" alt="">
+          <span>Exportieren</span>
+        </button>
+        <button id="menuSaveAs" class="menu-item-btn app-menu-ready hidden" type="button">
+          <img src="icon/SaveAs.256.png" alt="">
+          <span>Speichern unter</span>
+        </button>
+        <button id="menuSaveWithOtherKey" class="menu-item-btn app-menu-ready hidden" type="button">
+          <img src="icon/SavekeyAs.256.png" alt="">
+          <span>Mit anderen Key speichern</span>
+        </button>
+        <hr class="menu-divider menu-divider-compact auth-only">
+        <button id="menuLogout" class="menu-item-btn auth-only" type="button">
+          <img src="icon/Logout.512.png" alt="">
+          <span>Logout</span>
+        </button>
       </div>
+      <input class="visually-hidden" type="file" id="keyFile" accept=".key">
+      <input class="visually-hidden" type="file" id="rekeyFile" accept=".key">
+      <input class="visually-hidden" type="file" id="importFile" accept=".json">
     </header>
-
-    <p id="keyStatus" class="helper-text app-status-text">Noch kein Key aktiv.</p>
 
     <section class="locked-state" id="lockedState">
       <div class="locked-state-card">
@@ -212,18 +234,6 @@
           <p class="helper-text" id="entryCount">Noch keine Einträge vorhanden.</p>
         </div>
         <div class="toolbar-actions">
-          <button id="exportBtn" class="secondary-btn" type="button">Exportieren</button>
-          <button id="saveAsBtn" class="ghost-btn" type="button">Neu speichern unter</button>
-          <button id="saveWithOtherKeyBtn" class="ghost-btn" type="button">Mit anderem Key speichern</button>
-          <label class="file-picker compact" for="importFile" id="importFilePicker">
-            <span class="file-picker-button">
-              <span class="file-picker-icon">+</span>
-              <span id="importPickerButtonText">Datei wählen</span>
-            </span>
-            <span class="file-picker-name" id="importFileName">Keine Datei ausgewählt</span>
-            <span class="file-picker-arrow">›</span>
-          </label>
-          <input class="visually-hidden" type="file" id="importFile" accept=".json">
 		<input id="searchInput" class="table-search" type="search" placeholder="Suche nach Name oder Benutzername">
           <select id="sortSelect" class="table-sort">
             <option value="default">Nach: Aktion / Standard</option>

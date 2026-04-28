@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08111f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PwManager">
+  <title>PwManager</title>
+  <link rel="icon" type="image/x-icon" href="icon/Safe.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="icon/Safe.32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon/Safe.256.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page-shell"></div>
+
+  <main class="container">
+    <header class="appbar">
+      <div class="brand">
+        <div class="brand-mark">
+          <img src="icon/Safe.128.png" alt="PwManager Logo">
+        </div>
+        <div>
+          <p class="eyebrow" id="eyebrowText">Lokaler Tresor</p>
+          <h1 id="heroTitle">PwManager</h1>
+          <p class="hero-text" id="heroText">
+            Zugangsdaten lokal verschlüsseln, sauber verwalten und als kompakte WebApp nutzen.
+          </p>
+        </div>
+      </div>
+      <div class="appbar-actions">
+        <label class="header-key-button" for="keyFile" id="openKeyModalHeaderBtn" aria-label="Key laden" title="Key laden">
+          <img src="icon/Key.256.png" alt="Key laden">
+        </label>
+        <input class="visually-hidden" type="file" id="keyFile" accept=".key">
+        <input class="visually-hidden" type="file" id="rekeyFile" accept=".key">
+        <button id="openEntryModalHeroBtn" class="secondary-btn app-locked-content" type="button">
+          <span id="newEntryBtnText">Neuer Eintrag</span>
+        </button>
+        <div class="language-switch app-locked-content">
+          <img id="languageFlag" src="flags/flagde.png" alt="DE">
+          <select id="languageSelect" class="language-select">
+            <option value="de">DE</option>
+            <option value="tr">TR</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <p id="keyStatus" class="helper-text app-status-text">Noch kein Key aktiv.</p>
+
+    <section class="locked-state" id="lockedState">
+      <div class="locked-state-card">
+        <img src="icon/Safe.128.png" alt="Tresor Symbol">
+        <h2 id="lockedTitle">Tresor ist gesperrt</h2>
+        <p class="helper-text" id="lockedText">
+          Lade zuerst deinen Key über den oberen Bereich. Danach werden Einträge, Import/Export und die Verwaltung sichtbar.
+        </p>
+      </div>
+    </section>
+
+    <section class="card app-locked-content">
+      <div class="table-toolbar">
+        <div>
+          <h2 id="entriesHeading">Einträge</h2>
+          <p class="helper-text" id="entryCount">Noch keine Einträge vorhanden.</p>
+        </div>
+        <div class="toolbar-actions">
+          <button id="exportBtn" class="secondary-btn" type="button">Exportieren</button>
+          <button id="saveAsBtn" class="ghost-btn" type="button">Neu speichern unter</button>
+          <button id="saveWithOtherKeyBtn" class="ghost-btn" type="button">Mit anderem Key speichern</button>
+          <label class="file-picker compact" for="importFile" id="importFilePicker">
+            <span class="file-picker-button">
+              <span class="file-picker-icon">+</span>
+              <span id="importPickerButtonText">Datei wählen</span>
+            </span>
+            <span class="file-picker-name" id="importFileName">Keine Datei ausgewählt</span>
+            <span class="file-picker-arrow">›</span>
+          </label>
+          <input class="visually-hidden" type="file" id="importFile" accept=".json">
+		<input id="searchInput" class="table-search" type="search" placeholder="Suche nach Name oder Benutzername">
+          <select id="sortSelect" class="table-sort">
+            <option value="default">Nach: Aktion / Standard</option>
+            <option value="name">Nach: Name</option>
+            <option value="user">Nach: Benutzername</option>
+            <option value="pass">Nach: Passwort</option>
+          </select>
+          <button id="toggleVisibilityBtn" class="ghost-btn hidden" type="button">Alle anzeigen</button>		  
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="pwTable">
+          <thead>
+            <tr>
+              <th id="headerName">Name</th>
+              <th id="headerUser">Benutzername</th>
+              <th id="headerPass">Passwort</th>
+              <th id="headerNote">Bemerkung</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div id="emptyState" class="empty-state">
+        <p id="emptyStateText">Noch keine Einträge gespeichert. Lade zuerst einen Key und lege dann deinen ersten Zugang an.</p>
+      </div>
+    </section>
+
+  </main>
+  <footer class="app-bottom-bar">
+    <div class="app-bottom-left app-locked-content">
+      <span class="footer-status-item" id="vaultSummary">Gesperrt</span>
+      <span class="footer-status-sep">|</span>
+      <span class="footer-status-item" id="entryStat">0</span>
+      <span class="footer-status-sep">|</span>
+      <span class="footer-status-item footer-stat-file" id="activeFileStat">Keine Datei</span>
+    </div>
+    <div class="app-bottom-right">
+      <span class="footer-brand-meta">
+        © DiloUsta58 2026 • <span id="footerAppName">PwManager</span> • <span id="footerVersion">v1.2.12</span>
+      </span>
+    </div>
+  </footer>
+    <div id="entryModal" class="modal hidden">
+      <div class="modal-content modal-content-wide">
+        <div class="popup-header">
+          <div>
+            <div class="modal-title-row">
+              <h3 id="entryModalTitle">Eintrag pflegen</h3>
+              <span class="badge" id="formMode">Neu</span>
+            </div>
+            <p class="helper-text" id="entryModalText">Zugangsdaten verschlüsseln und speichern.</p>
+          </div>
+          <button id="entryModalCloseIcon" class="icon-btn modal-close-btn" type="button" data-close-modal="entryModal" aria-label="Eintrag-Popup schließen">×</button>
+        </div>
+
+      <label class="field-label" id="nameLabel" for="nameInput">Name</label>
+      <input id="nameInput" placeholder="z. B. GitHub" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+
+      <label class="field-label" id="userLabel" for="userInput">Benutzername</label>
+      <input id="userInput" placeholder="Benutzername oder E-Mail" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+
+      <label class="field-label" id="passLabel" for="passInput">Passwort</label>
+        <div class="inline-actions">
+          <div class="password-input-wrap">
+            <input id="passInput" type="password" placeholder="Sicheres Passwort" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false">
+            <button id="togglePassVisibilityBtn" class="ghost-btn password-toggle-btn" type="button" aria-label="Passwort anzeigen" title="Passwort anzeigen">
+              <span class="eye-icon eye-icon-hidden" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"></path>
+                  <circle cx="12" cy="12" r="3.2"></circle>
+                </svg>
+              </span>
+              <span class="eye-icon eye-icon-visible" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"></path>
+                  <circle cx="12" cy="12" r="3.2"></circle>
+                  <path d="M4 20 20 4"></path>
+                </svg>
+              </span>
+            </button>
+          </div>
+          <button id="genPassBtn" class="secondary-btn" type="button">Generieren</button>
+        </div>
+
+      <label class="field-label" id="noteLabel" for="noteInput">Bemerkung</label>
+      <input id="noteInput" placeholder="Optional" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+
+      <div class="form-actions modal-actions">
+        <button id="addBtn" type="button">Eintrag speichern</button>
+        <button id="cancelEditBtn" class="ghost-btn hidden" type="button">Bearbeitung abbrechen</button>
+        <button id="entryModalCloseBtn" class="ghost-btn modal-close-btn" type="button" data-close-modal="entryModal">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="popup" class="popup hidden">
+    <div class="popup-content">
+      <div class="popup-header">
+        <h3 id="popup-title">Hinweis</h3>
+        <button id="popup-close-icon" class="icon-btn" type="button" aria-label="Popup schließen">×</button>
+      </div>
+      <p id="popup-text"></p>
+      <div class="popup-value hidden" id="popup-value-box"></div>
+      <div class="popup-actions">
+        <button id="popup-copy" class="secondary-btn hidden" type="button">Kopieren</button>
+        <button id="popup-confirm" class="danger-btn hidden" type="button">Löschen</button>
+        <button id="popup-close" type="button">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rowActionMenu" class="row-action-menu hidden">
+    <button id="rowActionShow" class="ghost-btn" type="button">Anzeigen</button>
+    <button id="rowActionEdit" class="secondary-btn" type="button">Bearbeiten</button>
+    <button id="rowActionDelete" class="danger-btn" type="button">Löschen</button>
+  </div>
+
+  <script src="js/auth_config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

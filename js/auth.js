@@ -75,6 +75,23 @@
   const passInput = document.getElementById("loginPassword");
   const msg = document.getElementById("loginMsg");
   const loginOverlay = document.getElementById("loginOverlay");
+  const getLanguage = () => localStorage.getItem("pwmanagerLanguage") === "tr" ? "tr" : "de";
+  const loginText = {
+    de: {
+      missing: "Bitte User und Passwort eingeben.",
+      invalid: "Ungültiger Benutzer oder Passwort.",
+      failed: "Login fehlgeschlagen."
+    },
+    tr: {
+      missing: "Lütfen kullanıcı adı ve şifre girin.",
+      invalid: "Kullanıcı adı veya şifre hatalı.",
+      failed: "Giriş başarısız."
+    }
+  };
+  const authText = (key) => {
+    const language = getLanguage();
+    return (loginText[language] && loginText[language][key]) || loginText.de[key] || key;
+  };
 
   const isInlineLoginPage = Boolean(form && loginOverlay);
 
@@ -126,7 +143,7 @@
     const passwordRaw = passInput.value;
 
     if (!usernameRaw || !passwordRaw) {
-      msg.textContent = "Bitte User und Passwort eingeben.";
+      msg.textContent = authText("missing");
       return;
     }
 
@@ -154,7 +171,7 @@
       );
 
       if (!matchedUser) {
-        msg.textContent = "Ungültiger Benutzer oder Passwort.";
+        msg.textContent = authText("invalid");
         return;
       }
 
@@ -169,7 +186,7 @@
 
       window.location.href = redirectOnSuccess;
     } catch (error) {
-      msg.textContent = "Login fehlgeschlagen.";
+      msg.textContent = authText("failed");
     }
   });
 })();

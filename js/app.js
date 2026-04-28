@@ -5,6 +5,7 @@ let pendingImportRetry = false;
 let activeRowIndex = null;
 let pendingDeleteIndex = null;
 let currentVaultFileName = "PwManager.json";
+let currentKeyFileName = "";
 let hasLoadedVaultFile = false;
 let hasVerifiedVaultKey = false;
 let searchQuery = "";
@@ -22,15 +23,20 @@ let currentLanguage = localStorage.getItem("pwmanagerLanguage") || "de";
 const translations = {
   de: {
     appTitle: "PwManager",
+    loginTitle: "Anmeldung",
+    loginSubtitle: "Lokaler Tresor mit Start-Anmeldung",
+    loginUserLabel: "Benutzername",
+    loginPasswordLabel: "Passwort",
+    loginButton: "Login",
     eyebrow: "Lokaler Tresor",
     heroText: "Zugangsdaten lokal verschlüsseln, sauber verwalten und als kompakte WebApp nutzen.",
     vaultStateLoaded: "Key geladen",
     vaultStateEmpty: "Kein Key geladen",
     vaultSummaryLoaded: "Entsperrt",
     vaultSummaryEmpty: "Gesperrt",
-    keyStatusLoaded: "Schlüssel erfolgreich geladen. Entschlüsseln und Speichern ist jetzt möglich.",
-    keyStatusEmpty: "Noch kein Key aktiv.",
-    keyStatusChooseTable: "Schlüssel geladen. Bitte jetzt die Tabelle wählen.",
+    keyStatusLoaded: "",
+    keyStatusEmpty: "",
+    keyStatusChooseTable: "",
     keyStatusError: "Schlüssel konnte nicht geladen werden.",
     openKey: "Key laden",
     newEntry: "Neuer Eintrag",
@@ -46,9 +52,13 @@ const translations = {
     toggleHideAll: "Alle ausblenden",
     export: "Exportieren",
     save: "Speichern",
-    saveAs: "Neu speichern unter",
-    saveWithOtherKey: "Mit anderem Key speichern",
+    saveAs: "Speichern unter",
+    saveWithOtherKey: "Mit anderen Key speichern",
     tableChoose: "Tabelle wählen",
+    menuLanguage: "Sprache",
+    menuGerman: "Deutsch",
+    menuTurkish: "Türkçe",
+    logout: "Logout",
     fileChoose: "Datei wählen",
     noFile: "Keine Datei ausgewählt",
     headerName: "Name",
@@ -118,7 +128,7 @@ const translations = {
     updated: "\"{name}\" wurde aktualisiert.",
     needKeyFile: "Bitte zuerst eine Key-Datei auswählen.",
     keyLoaded: "Der Key wurde erfolgreich geladen.",
-    keyLoadedChooseTable: "Der Key wurde geladen. Bitte jetzt die Tabelle wählen.",
+    keyLoadedChooseTable: "",
     keyTableOk: "Key + Tabelle I.O. Einträge können jetzt zeilenweise angezeigt werden.",
     keyLoadError: "Die Key-Datei konnte nicht geladen werden.",
     keySizeUnsupported: "Diese Schlüsseldatei wird nicht unterstützt. Erlaubt sind 32, 256, 512 oder 1024 Byte.",
@@ -136,15 +146,20 @@ const translations = {
   },
   tr: {
     appTitle: "PwManager",
+    loginTitle: "Giriş",
+    loginSubtitle: "Başlangıç girişli yerel kasa",
+    loginUserLabel: "Kullanıcı adı",
+    loginPasswordLabel: "Şifre",
+    loginButton: "Giriş",
     eyebrow: "Yerel Kasa",
     heroText: "Giriş bilgilerini yerel olarak şifreleyin, düzenli yönetin ve kompakt bir web uygulaması olarak kullanın.",
     vaultStateLoaded: "Anahtar yüklü",
     vaultStateEmpty: "Anahtar yüklü değil",
     vaultSummaryLoaded: "Açık",
     vaultSummaryEmpty: "Kilitli",
-    keyStatusLoaded: "Anahtar başarıyla yüklendi. Şifre çözme ve kaydetme artık mümkün.",
-    keyStatusEmpty: "Henüz etkin bir anahtar yok.",
-    keyStatusChooseTable: "Anahtar yüklendi. Lütfen şimdi tabloyu seçin.",
+    keyStatusLoaded: "",
+    keyStatusEmpty: "",
+    keyStatusChooseTable: "",
     keyStatusError: "Anahtar yüklenemedi.",
     openKey: "Anahtar yükle",
     newEntry: "Yeni kayıt",
@@ -232,7 +247,11 @@ const translations = {
     updated: "\"{name}\" güncellendi.",
     needKeyFile: "Lütfen önce bir anahtar dosyası seçin.",
     keyLoaded: "Anahtar başarıyla yüklendi.",
-    keyLoadedChooseTable: "Anahtar yüklendi. Lütfen şimdi tabloyu seçin.",
+    keyLoadedChooseTable: "",
+    menuLanguage: "Dil",
+    menuGerman: "Deutsch",
+    menuTurkish: "Türkçe",
+    logout: "Cikis",
     keyTableOk: "Anahtar + tablo tamam. Kayıtlar artık satır bazında görüntülenebilir.",
     keyLoadError: "Anahtar dosyası yüklenemedi.",
     keySizeUnsupported: "Bu anahtar dosyası desteklenmiyor. İzin verilen boyutlar: 32, 256, 512 veya 1024 bayt.",
@@ -253,7 +272,23 @@ const translations = {
 const elements = {
   keyFile: document.getElementById("keyFile"),
   rekeyFile: document.getElementById("rekeyFile"),
-  openKeyModalHeaderBtn: document.getElementById("openKeyModalHeaderBtn"),
+  menuBtn: document.getElementById("menuBtn"),
+  appMenu: document.getElementById("appMenu"),
+  menuLoadKey: document.getElementById("menuLoadKey"),
+  menuNewEntry: document.getElementById("menuNewEntry"),
+  menuLanguageGroup: document.getElementById("menuLanguageGroup"),
+  menuLanguageToggle: document.getElementById("menuLanguageToggle"),
+  menuLanguageDe: document.getElementById("menuLanguageDe"),
+  menuLanguageTr: document.getElementById("menuLanguageTr"),
+  menuLanguageText: document.getElementById("menuLanguageText"),
+  menuAfterLanguageDivider: document.getElementById("menuAfterLanguageDivider"),
+  menuSaveExport: document.getElementById("menuSaveExport"),
+  menuSaveAs: document.getElementById("menuSaveAs"),
+  menuSaveWithOtherKey: document.getElementById("menuSaveWithOtherKey"),
+  menuImportTable: document.getElementById("menuImportTable"),
+  menuLogout: document.getElementById("menuLogout"),
+  menuKeyItems: document.querySelectorAll(".app-menu-key"),
+  menuReadyItems: document.querySelectorAll(".app-menu-ready"),
   openEntryModalHeroBtn: document.getElementById("openEntryModalHeroBtn"),
   keyStatus: document.getElementById("keyStatus"),
   vaultState: document.getElementById("vaultState"),
@@ -274,11 +309,7 @@ const elements = {
   toggleVisibilityBtn: document.getElementById("toggleVisibilityBtn"),
   searchInput: document.getElementById("searchInput"),
   sortSelect: document.getElementById("sortSelect"),
-  languageSelect: document.getElementById("languageSelect"),
-  languageFlag: document.getElementById("languageFlag"),
   importFile: document.getElementById("importFile"),
-  importFileName: document.getElementById("importFileName"),
-  importFilePicker: document.getElementById("importFilePicker"),
   entryCount: document.getElementById("entryCount"),
   entryStat: document.getElementById("entryStat"),
   activeFileStat: document.getElementById("activeFileStat"),
@@ -315,39 +346,60 @@ function getSortLocale() {
   return currentLanguage === "tr" ? "tr" : "de";
 }
 
-function updateLanguageFlag() {
-  const isTr = currentLanguage === "tr";
-  elements.languageFlag.src = isTr ? "flags/flagtr.png" : "flags/flagde.png";
-  elements.languageFlag.alt = isTr ? "TR" : "DE";
-  elements.languageSelect.value = currentLanguage;
-}
+function updateLanguageFlag() {}
 
 function applyLanguage() {
+  const setText = (id, value) => {
+    const node = document.getElementById(id);
+    if (node) {
+      node.textContent = value;
+    }
+  };
   document.documentElement.lang = currentLanguage;
   document.title = t("appTitle");
   document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute("content", t("appTitle"));
-  document.getElementById("eyebrowText").textContent = t("eyebrow");
-  document.getElementById("heroTitle").textContent = t("appTitle");
-  document.getElementById("footerAppName").textContent = t("appTitle");
-  document.getElementById("heroText").textContent = t("heroText");
-  document.getElementById("newEntryBtnText").textContent = t("newEntry");
-  document.getElementById("lockedTitle").textContent = t("lockedTitle");
-  document.getElementById("lockedText").textContent = t("lockedText");
-  document.getElementById("entriesHeading").textContent = t("entriesHeading");
-  elements.searchInput.placeholder = t("searchPlaceholder");
-  elements.sortSelect.options[0].text = t("sortDefault");
-  elements.sortSelect.options[1].text = t("sortName");
-  elements.sortSelect.options[2].text = t("sortUser");
-  elements.sortSelect.options[3].text = t("sortPass");
-  document.getElementById("importPickerButtonText").textContent = t("tableChoose");
-  if (!elements.importFile.files?.length) {
-    elements.importFileName.textContent = t("noFile");
+  setText("loginTitle", t("loginTitle"));
+  setText("loginSubtitle", t("loginSubtitle"));
+  setText("loginUserLabel", t("loginUserLabel"));
+  setText("loginPasswordLabel", t("loginPasswordLabel"));
+  setText("loginBtn", t("loginButton"));
+  setText("eyebrowText", t("eyebrow"));
+  setText("heroTitle", t("appTitle"));
+  setText("footerAppName", t("appTitle"));
+  setText("heroText", t("heroText"));
+  setText("newEntryBtnText", t("newEntry"));
+  setText("lockedTitle", t("lockedTitle"));
+  setText("lockedText", t("lockedText"));
+  setText("entriesHeading", t("entriesHeading"));
+  if (elements.searchInput) {
+    elements.searchInput.placeholder = t("searchPlaceholder");
   }
-  document.getElementById("headerName").textContent = t("headerName");
-  document.getElementById("headerUser").textContent = t("headerUser");
-  document.getElementById("headerPass").textContent = t("headerPass");
-  document.getElementById("headerNote").textContent = t("headerNote");
-  document.getElementById("emptyStateText").textContent = t("emptyState");
+  if (elements.sortSelect && elements.sortSelect.options.length >= 4) {
+    elements.sortSelect.options[0].text = t("sortDefault");
+    elements.sortSelect.options[1].text = t("sortName");
+    elements.sortSelect.options[2].text = t("sortUser");
+    elements.sortSelect.options[3].text = t("sortPass");
+  }
+  if (elements.menuLanguageText) {
+    elements.menuLanguageText.textContent = t("menuLanguage");
+  }
+  if (elements.menuLanguageDe) {
+    const deSpan = elements.menuLanguageDe.querySelector("span");
+    if (deSpan) {
+      deSpan.textContent = t("menuGerman");
+    }
+  }
+  if (elements.menuLanguageTr) {
+    const trSpan = elements.menuLanguageTr.querySelector("span");
+    if (trSpan) {
+      trSpan.textContent = t("menuTurkish");
+    }
+  }
+  setText("headerName", t("headerName"));
+  setText("headerUser", t("headerUser"));
+  setText("headerPass", t("headerPass"));
+  setText("headerNote", t("headerNote"));
+  setText("emptyStateText", t("emptyState"));
   const statVaultLabel = document.getElementById("statVaultLabel");
   const statVaultMeta = document.getElementById("statVaultMeta");
   const statEntriesLabel = document.getElementById("statEntriesLabel");
@@ -358,26 +410,37 @@ function applyLanguage() {
   if (statEntriesLabel) statEntriesLabel.textContent = t("statEntriesLabel");
   if (statEntriesMeta) statEntriesMeta.textContent = t("statEntriesMeta");
   if (statFileLabel) statFileLabel.textContent = t("statFileLabel");
-  elements.openKeyModalHeaderBtn.setAttribute("aria-label", t("openKey"));
-  elements.openKeyModalHeaderBtn.setAttribute("title", t("openKey"));
-  document.getElementById("entryModalTitle").textContent = t("entryModalTitle");
-  document.getElementById("entryModalText").textContent = t("entryModalText");
-  document.getElementById("nameLabel").textContent = t("nameLabel");
-  document.getElementById("userLabel").textContent = t("userLabel");
-  document.getElementById("passLabel").textContent = t("passLabel");
-  document.getElementById("noteLabel").textContent = t("noteLabel");
-  elements.nameInput.placeholder = t("namePlaceholder");
-  elements.userInput.placeholder = t("userPlaceholder");
-  elements.passInput.placeholder = t("passPlaceholder");
-  elements.noteInput.placeholder = t("notePlaceholder");
-  elements.genPassBtn.textContent = t("generate");
-  document.getElementById("entryModalCloseBtn").textContent = t("close");
-  elements.popupCopy.textContent = t("popupCopy");
-  elements.popupConfirm.textContent = t("popupDelete");
-  elements.popupClose.textContent = t("close");
-  elements.rowActionShow.textContent = t("showRow");
-  elements.rowActionEdit.textContent = t("edit");
-  elements.rowActionDelete.textContent = t("delete");
+  if (elements.menuLoadKey) {
+    elements.menuLoadKey.setAttribute("aria-label", t("openKey"));
+    const keySpan = elements.menuLoadKey.querySelector("span");
+    if (keySpan) {
+      keySpan.textContent = t("openKey");
+    }
+  }
+  if (elements.menuLogout) {
+    const logoutSpan = elements.menuLogout.querySelector("span:last-child");
+    if (logoutSpan) {
+      logoutSpan.textContent = t("logout");
+    }
+  }
+  setText("entryModalTitle", t("entryModalTitle"));
+  setText("entryModalText", t("entryModalText"));
+  setText("nameLabel", t("nameLabel"));
+  setText("userLabel", t("userLabel"));
+  setText("passLabel", t("passLabel"));
+  setText("noteLabel", t("noteLabel"));
+  if (elements.nameInput) elements.nameInput.placeholder = t("namePlaceholder");
+  if (elements.userInput) elements.userInput.placeholder = t("userPlaceholder");
+  if (elements.passInput) elements.passInput.placeholder = t("passPlaceholder");
+  if (elements.noteInput) elements.noteInput.placeholder = t("notePlaceholder");
+  if (elements.genPassBtn) elements.genPassBtn.textContent = t("generate");
+  setText("entryModalCloseBtn", t("close"));
+  if (elements.popupCopy) elements.popupCopy.textContent = t("popupCopy");
+  if (elements.popupConfirm) elements.popupConfirm.textContent = t("popupDelete");
+  if (elements.popupClose) elements.popupClose.textContent = t("close");
+  if (elements.rowActionShow) elements.rowActionShow.textContent = t("showRow");
+  if (elements.rowActionEdit) elements.rowActionEdit.textContent = t("edit");
+  if (elements.rowActionDelete) elements.rowActionDelete.textContent = t("delete");
   updateLanguageFlag();
   updatePassToggleText();
   syncEntryFormLanguage();
@@ -393,6 +456,12 @@ function setLanguage(language) {
   currentLanguage = language === "tr" ? "tr" : "de";
   localStorage.setItem("pwmanagerLanguage", currentLanguage);
   applyLanguage();
+  if (elements.appMenu) {
+    elements.appMenu.classList.add("hidden");
+  }
+  if (elements.menuBtn) {
+    elements.menuBtn.setAttribute("aria-expanded", "false");
+  }
 }
 
 function updatePassToggleText() {
@@ -416,11 +485,31 @@ function syncEntryFormLanguage() {
   elements.cancelEditBtn.textContent = t("cancelEdit");
 }
 
+function setMenuButtonText(button, text) {
+  if (!button) {
+    return;
+  }
+  const label = button.querySelector("span:last-child");
+  if (label) {
+    label.textContent = text;
+  }
+}
+
 function updateExportButtonState() {
   const modeText = hasLoadedVaultFile ? t("save") : t("export");
-  elements.exportBtn.textContent = modeText;
-  elements.saveAsBtn.textContent = t("saveAs");
-  elements.saveWithOtherKeyBtn.textContent = t("saveWithOtherKey");
+  if (elements.exportBtn) {
+    elements.exportBtn.textContent = modeText;
+  }
+  if (elements.saveAsBtn) {
+    elements.saveAsBtn.textContent = t("saveAs");
+  }
+  if (elements.saveWithOtherKeyBtn) {
+    elements.saveWithOtherKeyBtn.textContent = t("saveWithOtherKey");
+  }
+  setMenuButtonText(elements.menuSaveExport, modeText);
+  setMenuButtonText(elements.menuSaveAs, t("saveAs"));
+  setMenuButtonText(elements.menuSaveWithOtherKey, t("saveWithOtherKey"));
+  setMenuButtonText(elements.menuImportTable, t("tableChoose"));
   if (elements.fileModeStat) {
     elements.fileModeStat.textContent = t("fileMode", { mode: modeText });
   }
@@ -434,6 +523,17 @@ function updateVisibilityToggleState() {
   const canToggle = hasLoadedVaultFile && canRevealImportedEntries() && entries.length > 0;
   elements.toggleVisibilityBtn.classList.toggle("hidden", !canToggle);
   elements.toggleVisibilityBtn.textContent = showAllDetails ? t("toggleHideAll") : t("toggleShowAll");
+}
+
+function updateMenuDynamicState() {
+  const keyLoaded = Boolean(aesKey);
+  const menuReady = Boolean(aesKey) && hasLoadedVaultFile && hasVerifiedVaultKey;
+  elements.menuKeyItems.forEach((item) => {
+    item.classList.toggle("hidden", !keyLoaded);
+  });
+  elements.menuReadyItems.forEach((item) => {
+    item.classList.toggle("hidden", !menuReady);
+  });
 }
 
 window.updateVaultFileFromAndroid = (fileName, loadedState = true) => {
@@ -518,12 +618,15 @@ async function copyToClipboard(text) {
 
 function updateKeyState(isLoaded) {
   document.body.classList.toggle("is-unlocked", isLoaded);
-  elements.vaultSummary.textContent = isLoaded ? t("vaultSummaryLoaded") : t("vaultSummaryEmpty");
+  const keyLabel = currentKeyFileName ? ` (${currentKeyFileName})` : "";
+  elements.vaultSummary.textContent = isLoaded ? `${t("vaultSummaryLoaded")}${keyLabel}` : t("vaultSummaryEmpty");
   updateKeyStatusText(isLoaded ? t("keyStatusLoaded") : t("keyStatusEmpty"), isLoaded ? "success" : "neutral");
+  updateMenuDynamicState();
 }
 
 function clearLoadedKey() {
   aesKey = null;
+  currentKeyFileName = "";
   hasVerifiedVaultKey = false;
   showAllDetails = false;
   decryptedNameCache.clear();
@@ -532,13 +635,24 @@ function clearLoadedKey() {
   decryptedNoteCache.clear();
   updateKeyState(false);
   updateVisibilityToggleState();
+  updateMenuDynamicState();
   refreshTable();
+}
+
+function getFileBaseName(fileName) {
+  return String(fileName || "").replace(/\.[^/.]+$/, "");
 }
 
 function clearLongPressTimer() {
   if (longPressTimer) {
     clearTimeout(longPressTimer);
     longPressTimer = null;
+  }
+}
+
+function bindIf(element, eventName, handler) {
+  if (element) {
+    element.addEventListener(eventName, handler);
   }
 }
 
@@ -832,7 +946,8 @@ function getVisibleEntries() {
 }
 
 function refreshTable() {
-  elements.tableBody.innerHTML = "";
+  // Render in one batch to keep scrolling/typing smooth (Android WebView is sensitive to many small DOM writes).
+  const fragment = document.createDocumentFragment();
   const maskedMarkup = getMaskedCellMarkup();
   const visibleEntries = getVisibleEntries();
   updateVisibilityToggleState();
@@ -841,19 +956,38 @@ function refreshTable() {
     const row = document.createElement("tr");
     row.dataset.index = String(index);
     row.tabIndex = 0;
-    const userValue = showAllDetails && canRevealImportedEntries() ? escapeHtml(decryptedUserCache.get(entry) || "*****") : maskedMarkup;
-    const passValue = showAllDetails && canRevealImportedEntries() ? escapeHtml(decryptedPassCache.get(entry) || "*****") : maskedMarkup;
-    const nameValue = showAllDetails && canRevealImportedEntries() ? escapeHtml(decryptedNameCache.get(entry) || "*****") : maskedMarkup;
-    const noteValue = showAllDetails && canRevealImportedEntries() ? escapeHtml(decryptedNoteCache.get(entry) || "-") : maskedMarkup;
-    row.innerHTML = `
-      <td>${nameValue}</td>
-      <td>${userValue}</td>
-      <td>${passValue}</td>
-      <td>${noteValue}</td>
-    `;
 
-    elements.tableBody.appendChild(row);
+    const canReveal = showAllDetails && canRevealImportedEntries();
+    const nameValue = canReveal ? (decryptedNameCache.get(entry) || "*****") : null;
+    const userValue = canReveal ? (decryptedUserCache.get(entry) || "*****") : null;
+    const passValue = canReveal ? (decryptedPassCache.get(entry) || "*****") : null;
+    const noteValue = canReveal ? (decryptedNoteCache.get(entry) || "-") : null;
+
+    const tdName = document.createElement("td");
+    const tdUser = document.createElement("td");
+    const tdPass = document.createElement("td");
+    const tdNote = document.createElement("td");
+
+    if (canReveal) {
+      tdName.textContent = nameValue;
+      tdUser.textContent = userValue;
+      tdPass.textContent = passValue;
+      tdNote.textContent = noteValue;
+    } else {
+      tdName.innerHTML = maskedMarkup;
+      tdUser.innerHTML = maskedMarkup;
+      tdPass.innerHTML = maskedMarkup;
+      tdNote.innerHTML = maskedMarkup;
+    }
+
+    row.appendChild(tdName);
+    row.appendChild(tdUser);
+    row.appendChild(tdPass);
+    row.appendChild(tdNote);
+    fragment.appendChild(row);
   });
+
+  elements.tableBody.replaceChildren(fragment);
 
   updateEntrySummary();
   if (visibleEntries.length === 0) {
@@ -867,6 +1001,17 @@ function refreshTable() {
   }
 
   setActiveRow(0);
+}
+
+let refreshScheduled = false;
+function scheduleRefreshTable() {
+  if (refreshScheduled) return;
+  refreshScheduled = true;
+  const raf = window.requestAnimationFrame || ((cb) => window.setTimeout(cb, 16));
+  raf(() => {
+    refreshScheduled = false;
+    refreshTable();
+  });
 }
 
 async function handleReveal(index, type) {
@@ -1046,6 +1191,7 @@ async function loadKey() {
   try {
     const raw = await file.arrayBuffer();
     aesKey = await importAesKeyFromRawBytes(raw);
+    currentKeyFileName = getFileBaseName(file.name);
     if (entries.length > 0 && hasLoadedVaultFile) {
       await validateImportedEntries(entries);
       hasVerifiedVaultKey = true;
@@ -1056,9 +1202,6 @@ async function loadKey() {
     refreshTable();
     if (entries.length > 0 && hasLoadedVaultFile) {
       showPopup(t("keyTableOk"), { tone: "success" });
-    } else if (!hasLoadedVaultFile) {
-      updateKeyStatusText(t("keyStatusChooseTable"), "success");
-      showPopup(t("keyLoadedChooseTable"), { tone: "success" });
     }
     if (pendingImportRetry && elements.importFile.files && elements.importFile.files[0]) {
       pendingImportRetry = false;
@@ -1066,12 +1209,6 @@ async function loadKey() {
     }
   } catch (error) {
     clearLoadedKey();
-    updateKeyStatusText(
-      error && error.message === "unsupported-key-size"
-        ? t("keySizeUnsupported")
-        : t("keyStatusError"),
-      "error"
-    );
     showPopup(
       error && error.message === "unsupported-key-size"
         ? t("keySizeUnsupported")
@@ -1205,6 +1342,7 @@ async function importEntries() {
     refreshTable();
     updateExportButtonState();
     updateActiveFileState();
+    updateMenuDynamicState();
     showPopup(
       aesKey
         ? t("keyTableOk")
@@ -1217,6 +1355,7 @@ async function importEntries() {
     hasLoadedVaultFile = false;
     updateExportButtonState();
     updateActiveFileState();
+    updateMenuDynamicState();
     showPopup(t("importFailed"), {
       title: t("importFailedTitle"),
       tone: "error"
@@ -1224,17 +1363,16 @@ async function importEntries() {
   } finally {
     if (!pendingImportRetry) {
       elements.importFile.value = "";
-      updateFileLabel(elements.importFile, elements.importFileName, elements.importFilePicker, t("noFile"));
     }
   }
 }
 
-elements.keyFile.addEventListener("change", async () => {
+bindIf(elements.keyFile, "change", async () => {
   if (elements.keyFile.files && elements.keyFile.files[0]) {
     await loadKey();
   }
 });
-elements.rekeyFile.addEventListener("change", async () => {
+bindIf(elements.rekeyFile, "change", async () => {
   const file = elements.rekeyFile.files && elements.rekeyFile.files[0];
   if (!file) {
     return;
@@ -1254,39 +1392,79 @@ elements.rekeyFile.addEventListener("change", async () => {
     elements.rekeyFile.value = "";
   }
 });
-elements.openEntryModalHeroBtn.addEventListener("click", () => {
-  prepareNewEntryMode();
+bindIf(elements.menuLoadKey, "click", () => {
+  elements.keyFile.click();
+  elements.appMenu.classList.add("hidden");
+  elements.menuBtn.setAttribute("aria-expanded", "false");
 });
-elements.addBtn.addEventListener("click", saveEntry);
-elements.genPassBtn.addEventListener("click", () => {
+bindIf(elements.menuNewEntry, "click", () => {
+  prepareNewEntryMode();
+  elements.appMenu.classList.add("hidden");
+  elements.menuBtn.setAttribute("aria-expanded", "false");
+});
+bindIf(elements.menuLanguageToggle, "click", (event) => {
+  event.stopPropagation();
+  elements.menuLanguageGroup.classList.toggle("is-open");
+});
+bindIf(elements.menuLanguageDe, "click", () => setLanguage("de"));
+bindIf(elements.menuLanguageTr, "click", () => setLanguage("tr"));
+bindIf(elements.menuSaveExport, "click", async () => {
+  elements.appMenu.classList.add("hidden");
+  await exportEntries(false);
+});
+bindIf(elements.menuSaveAs, "click", async () => {
+  elements.appMenu.classList.add("hidden");
+  await exportEntries(true);
+});
+bindIf(elements.menuSaveWithOtherKey, "click", () => {
+  elements.appMenu.classList.add("hidden");
+  saveWithOtherKey();
+});
+bindIf(elements.menuImportTable, "click", () => {
+  elements.appMenu.classList.add("hidden");
+  elements.menuBtn.setAttribute("aria-expanded", "false");
+  elements.importFile.click();
+});
+bindIf(elements.menuBtn, "click", () => {
+  const nextExpanded = elements.appMenu.classList.contains("hidden");
+  elements.appMenu.classList.toggle("hidden");
+  elements.menuLanguageGroup.classList.remove("is-open");
+  elements.menuBtn.setAttribute("aria-expanded", nextExpanded ? "true" : "false");
+});
+bindIf(elements.menuLogout, "click", () => {
+  elements.appMenu.classList.add("hidden");
+  elements.menuBtn.setAttribute("aria-expanded", "false");
+  if (window.PwAuth && typeof window.PwAuth.logout === "function") {
+    window.PwAuth.logout();
+  }
+});
+
+bindIf(elements.addBtn, "click", saveEntry);
+bindIf(elements.genPassBtn, "click", () => {
   elements.passInput.value = generatePassword();
 });
-elements.cancelEditBtn.addEventListener("click", resetEditMode);
-elements.exportBtn.addEventListener("click", async () => exportEntries(false));
-elements.saveAsBtn.addEventListener("click", async () => exportEntries(true));
-elements.saveWithOtherKeyBtn.addEventListener("click", saveWithOtherKey);
-elements.toggleVisibilityBtn.addEventListener("click", () => {
+bindIf(elements.cancelEditBtn, "click", resetEditMode);
+bindIf(elements.exportBtn, "click", async () => exportEntries(false));
+bindIf(elements.saveAsBtn, "click", async () => exportEntries(true));
+bindIf(elements.saveWithOtherKeyBtn, "click", saveWithOtherKey);
+bindIf(elements.toggleVisibilityBtn, "click", () => {
   showAllDetails = !showAllDetails;
-  refreshTable();
+  scheduleRefreshTable();
 });
-elements.searchInput.addEventListener("input", (event) => {
+bindIf(elements.searchInput, "input", (event) => {
   searchQuery = event.target.value || "";
-  refreshTable();
+  scheduleRefreshTable();
 });
-elements.sortSelect.addEventListener("change", (event) => {
+bindIf(elements.sortSelect, "change", (event) => {
   sortMode = event.target.value || "default";
-  refreshTable();
+  scheduleRefreshTable();
 });
-elements.importFile.addEventListener("change", async () => {
-  updateFileLabel(elements.importFile, elements.importFileName, elements.importFilePicker, t("noFile"));
+bindIf(elements.importFile, "change", async () => {
   if (elements.importFile.files && elements.importFile.files[0]) {
     await importEntries();
   }
 });
-elements.languageSelect.addEventListener("change", (event) => {
-  setLanguage(event.target.value);
-});
-elements.togglePassVisibilityBtn.addEventListener("click", () => {
+bindIf(elements.togglePassVisibilityBtn, "click", () => {
   elements.passInput.type = elements.passInput.type === "password" ? "text" : "password";
   updatePassToggleText();
 });
@@ -1409,6 +1587,16 @@ document.addEventListener("keydown", (event) => {
 document.addEventListener("click", (event) => {
   if (!event.target.closest("#rowActionMenu")) {
     closeRowActionMenu();
+  }
+  if (
+    elements.appMenu
+    && !elements.appMenu.classList.contains("hidden")
+    && !event.target.closest("#appMenu")
+    && !event.target.closest("#menuBtn")
+  ) {
+    elements.appMenu.classList.add("hidden");
+    elements.menuLanguageGroup.classList.remove("is-open");
+    elements.menuBtn.setAttribute("aria-expanded", "false");
   }
 });
 
